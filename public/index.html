@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Снігова Лінія — Сніговики та Сніжки Онлайн</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOBBY / MODE SELECTION SCREEN (First screen user sees) -->
+  <main id="lobby-screen" class="lobby-screen">
+    <canvas id="lobby-snow-bg" class="lobby-snow-bg"></canvas>
+
+    <div class="lobby-container">
+      <header class="lobby-header">
+        <div class="brand-pill">☃️ Онлайн на спільній лінії</div>
+        <h1>Снігова Лінія</h1>
+        <p class="subtitle">
+          Обери режим, збудуй сніговика на сніговому горизонті та покидайся сніжками з реальною гравітацією (Matter.js) — наодинці з ботом або в кімнаті з іншими гравцями.
+        </p>
+      </header>
+
+      <section class="profile-bar glass-panel">
+        <div class="profile-field">
+          <label for="player-name">Твоє ім’я</label>
+          <input id="player-name" type="text" maxlength="16" placeholder="Снігоман" />
+        </div>
+        <div class="profile-field">
+          <label>Колір шарфа</label>
+          <div id="color-picker" class="color-picker">
+            <button type="button" class="color-dot active" data-color="#38bdf8" style="--c:#38bdf8" title="Блакитний"></button>
+            <button type="button" class="color-dot" data-color="#fb7185" style="--c:#fb7185" title="Кораловий"></button>
+            <button type="button" class="color-dot" data-color="#34d399" style="--c:#34d399" title="Смарагдовий"></button>
+            <button type="button" class="color-dot" data-color="#fbbf24" style="--c:#fbbf24" title="Сонячний"></button>
+            <button type="button" class="color-dot" data-color="#a78bfa" style="--c:#a78bfa" title="Фіолетовий"></button>
+            <button type="button" class="color-dot" data-color="#f472b6" style="--c:#f472b6" title="Рожевий"></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="lobby-grid">
+        <!-- Left column: Mode selection & Create room -->
+        <div class="glass-panel mode-panel">
+          <div class="panel-title-row">
+            <h2>1. Обери режим кімнати</h2>
+            <span class="hint-chip">Перший крок</span>
+          </div>
+
+          <div id="mode-cards" class="mode-cards">
+            <button type="button" class="mode-card active" data-mode="sandbox">
+              <div class="mode-icon">❄️</div>
+              <div class="mode-info">
+                <div class="mode-name">Вільна лінія</div>
+                <div class="mode-desc">Будуй сніговиків будь-де на лінії, прикрашай їх і кидайся сніжками без правил.</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="coop">
+              <div class="mode-icon">⛄</div>
+              <div class="mode-info">
+                <div class="mode-name">Спільний сніговик</div>
+                <div class="mode-desc">Разом із іншими гравцями зберіть у центрі лінії велетенського сніговика.</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="duel">
+              <div class="mode-icon">⚔️</div>
+              <div class="mode-info">
+                <div class="mode-name">PvP Дуель (Батлер)</div>
+                <div class="mode-desc">Командний PvP-бій із суперсилами сніговиків та вибором розміру кімнати (від 1v1 до 50).</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="massive">
+              <div class="mode-icon">🏟️</div>
+              <div class="mode-info">
+                <div class="mode-name">Масовий бій (25 / 50)</div>
+                <div class="mode-desc">Окремий масштабний бій на широкій сніговій лінії з камерою, міні-картою та великими арміями!</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="capacity-bar">
+            <span class="cap-label">Гравців у кімнаті (PvP / Бій):</span>
+            <div id="capacity-picker" class="cap-picker">
+              <button type="button" class="cap-btn" data-cap="2">2 (1v1)</button>
+              <button type="button" class="cap-btn active" data-cap="10">10</button>
+              <button type="button" class="cap-btn" data-cap="25">25</button>
+              <button type="button" class="cap-btn" data-cap="50">50</button>
+            </div>
+          </div>
+
+          <div class="create-controls">
+            <label class="toggle-public">
+              <input id="room-public" type="checkbox" checked />
+              <span>Публічна кімната (видна іншим гравцям на сайті)</span>
+            </label>
+            <div class="create-buttons">
+              <button id="btn-create-room" type="button" class="btn btn-primary">
+                Створити кімнату
+              </button>
+              <button id="btn-quick-join" type="button" class="btn btn-secondary">
+                Швидко до когось
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Join existing rooms -->
+        <div class="glass-panel rooms-panel">
+          <div class="panel-title-row">
+            <h2>2. Або зайди до когось</h2>
+            <span id="online-rooms-count" class="hint-chip">0 відкритих</span>
+          </div>
+
+          <div class="join-by-code">
+            <input id="join-code-input" type="text" maxlength="12" placeholder="Код (напр. SNOW-42)" />
+            <button id="btn-join-code" type="button" class="btn btn-accent">Увійти</button>
+          </div>
+
+          <div id="lobby-error" class="lobby-error hidden"></div>
+
+          <div class="rooms-list-label">Відкриті кімнати зараз:</div>
+          <div id="public-rooms-list" class="public-rooms-list">
+            <div class="empty-rooms">
+              Наразі відкритих кімнат ще немає — створи першу зліва, і інші зможуть приєднатися!
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- GAME SCREEN -->
+  <section id="game-screen" class="game-screen hidden">
+    <header class="hud-top">
+      <div class="hud-left">
+        <button id="btn-leave-room" type="button" class="hud-btn" title="Повернутися до вибору режиму">
+          ← Меню
+        </button>
+        <div class="room-pill">
+          <span id="hud-mode-badge" class="mode-badge">Вільна лінія</span>
+          <span id="hud-room-code" class="room-code">SNOW-00</span>
+          <button id="btn-copy-link" type="button" class="copy-btn" title="Скопіювати посилання на кімнату">
+            Копіювати лінк
+          </button>
+        </div>
+      </div>
+
+      <div id="hud-objective" class="hud-center">
+        <span id="hud-objective-text">Наводь курсор і кидай сніжки з гравітацією!</span>
+      </div>
+
+      <div class="hud-right">
+        <div id="hud-players" class="hud-players"></div>
+        <button id="btn-toggle-bot" type="button" class="hud-btn" title="Додати або прибрати бота-компаньйона">
+          🤖 СнігоБот
+        </button>
+        <button id="btn-reset-line" type="button" class="hud-btn" title="Скинути сніговиків на лінії">
+          🔄 Скинути
+        </button>
+        <button id="btn-sound" type="button" class="hud-btn" title="Увімкнути/вимкнути звук">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="1400" height="720"></canvas>
+
+      <div id="recipe-legend" class="recipe-legend hidden">
+        <div class="recipe-title">Злиття: М+М→С • С+С→В • В+В→🌟Е</div>
+        <div class="recipe-row"><span>В+С+М</span> ⚔️ Воїн — броня та брила</div>
+        <div class="recipe-row"><span>Е+В+С</span> 👑 Імператор (Секрет!) — опіка+реген+брила</div>
+        <div class="recipe-row"><span>Е+С+М</span> 🔮 Маг — залп + Метеор-Ульта</div>
+        <div class="recipe-row"><span>Е+В+М</span> ⚡ Стрілець — швидкі дротики</div>
+      </div>
+
+      <div id="toast-feed" class="toast-feed"></div>
+
+      <div id="duel-banner" class="duel-banner hidden">
+        <div id="duel-banner-text" class="duel-banner-title"></div>
+        <button id="btn-duel-rematch" type="button" class="btn btn-primary">Новий раунд</button>
+      </div>
+    </div>
+
+    <!-- Bottom Tool Dock -->
+    <footer class="hud-bottom">
+      <div class="dock-group">
+        <button type="button" class="tool-btn active" data-tool="build">
+          <span>⛄ Ліпити</span>
+          <kbd>1</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="throw">
+          <span>❄️ Кидати сніжки</span>
+          <kbd>2</kbd>
+        </button>
+        <button type="button" class="tool-btn" data-tool="decor">
+          <span>🥕 Прикраси</span>
+          <kbd>3</kbd>
+        </button>
+      </div>
+
+      <!-- Sub-options depending on active tool -->
+      <div id="subdock-build" class="dock-sub">
+        <span class="sub-label">Розмір кулі:</span>
+        <button type="button" class="sub-btn" data-size="18">Мала</button>
+        <button type="button" class="sub-btn active" data-size="28">Середня</button>
+        <button type="button" class="sub-btn" data-size="38">Велика</button>
+      </div>
+
+      <div id="subdock-throw" class="dock-sub hidden">
+        <span class="sub-label">Наведи курсор туди, куди кидаєш (утримай ЛКМ для сильнішого кидка).</span>
+      </div>
+
+      <div id="subdock-decor" class="dock-sub hidden">
+        <span class="sub-label">Клікни на кулю сніговика:</span>
+        <button type="button" class="sub-btn active" data-decor="carrot">🥕 Ніс</button>
+        <button type="button" class="sub-btn" data-decor="eyes">👀 Очі</button>
+        <button type="button" class="sub-btn" data-decor="hat">🎩 Капелюх</button>
+        <button type="button" class="sub-btn" data-decor="bucket">🪣 Відро</button>
+        <button type="button" class="sub-btn" data-decor="scarf">🧣 Шарф</button>
+        <button type="button" class="sub-btn" data-decor="buttons">⚫ Ґудзики</button>
+      </div>
+
+      <div class="dock-hint">
+        Ходьба та стрибок: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> або <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> • Швидкий кидок: <kbd>ПКМ</kbd>
+      </div>
+    </footer>
+  </section>
+
+  <script src="/vendor/matter.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

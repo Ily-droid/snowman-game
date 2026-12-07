@@ -1,0 +1,14 @@
+{
+  "name": "snowline",
+  "version": "1.0.0",
+  "description": "Multiplayer snowy line snowman builder and Matter.js gravity snowball game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/physics-room.test.js"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0",
+    "ws": "^8.18.0"
+  }
+}
